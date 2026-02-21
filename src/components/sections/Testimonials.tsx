@@ -1,8 +1,12 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Container } from '../ui/Container';
 import { SectionTitle } from '../ui/SectionTitle';
-import { motion, useScroll, useTransform, cubicBezier } from 'framer-motion';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 import { ScrollReveal } from '../ui/ScrollReveal';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const testimonials = [
   {
@@ -21,9 +25,6 @@ const testimonials = [
     color: "bg-bakery-cream",
   }
 ];
-
-const customEase = cubicBezier(0.22, 1, 0.36, 1);
-const easeArray = [customEase, customEase];
 
 const CardContent = ({ item }: { item: typeof testimonials[0] }) => (
   <>
@@ -48,52 +49,9 @@ const CardContent = ({ item }: { item: typeof testimonials[0] }) => (
   </>
 );
 
-const DesktopCard = ({ item, index, sectionProgress }: any) => {
-  const dStart = index * 0.08;
-  const dMid = dStart + 0.5;
-  const dEnd = dStart + 1;
-  
-  const x = useTransform(sectionProgress, [dStart, dMid, dEnd], [120, 40, 0], { ease: easeArray });
-  const opacity = useTransform(sectionProgress, [dStart, dMid, dEnd], [0, 0.6, 1], { ease: easeArray });
-
-  return (
-    <motion.div
-      style={{ x, opacity }}
-      className={`w-full max-w-[320px] p-6 rounded-[20px] ${item.color} shadow-soft flex-shrink-0`}
-    >
-      <CardContent item={item} />
-    </motion.div>
-  );
-};
-
-const MobileCard = ({ item }: any) => {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: cardRef,
-    offset: ["start 85%", "center 50%"]
-  });
-
-  const x = useTransform(scrollYProgress, [0, 0.5, 1], [80, 30, 0], { ease: easeArray });
-  const opacity = useTransform(scrollYProgress, [0, 0.5, 1], [0, 0.6, 1], { ease: easeArray });
-
-  return (
-    <motion.div
-      ref={cardRef}
-      style={{ x, opacity }}
-      className={`w-full p-6 rounded-[20px] ${item.color} shadow-soft flex-shrink-0`}
-    >
-      <CardContent item={item} />
-    </motion.div>
-  );
-};
-
 export const Testimonials: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start 80%", "center 50%"]
-  });
-
+  const cardsContainerRef = useRef<HTMLDivElement>(null);
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -102,6 +60,50 @@ export const Testimonials: React.FC = () => {
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
+
+  useGSAP(() => {
+    if (!cardsContainerRef.current) return;
+    const cards = Array.from(cardsContainerRef.current.children);
+
+    if (isMobile) {
+      // Mobile animation: each card triggers its own animation as it enters viewport
+      cards.forEach((card) => {
+        gsap.fromTo(
+          card,
+          { opacity: 0, x: 80 },
+          {
+            opacity: 1,
+            x: 0,
+            duration: 0.6,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 85%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
+      });
+    } else {
+      // Desktop animation: section controls stagger
+      gsap.fromTo(
+        cards,
+        { opacity: 0, x: 120 },
+        {
+          opacity: 1,
+          x: 0,
+          duration: 0.8,
+          stagger: 0.15,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: cardsContainerRef.current,
+            start: 'top 80%',
+            toggleActions: 'play none none reverse',
+          },
+        }
+      );
+    }
+  }, { scope: sectionRef, dependencies: [isMobile] });
 
   return (
     <section ref={sectionRef} className="bg-bakery-pink py-16 md:py-20 lg:py-24 overflow-hidden">
@@ -117,14 +119,18 @@ export const Testimonials: React.FC = () => {
         </div>
 
         {/* Testimonial Cards */}
-        <div className={`flex ${isMobile ? 'flex-col gap-6' : 'flex-row justify-center gap-8'} w-full max-w-7xl`}>
-          {testimonials.map((item, index) => 
-            isMobile ? (
-              <MobileCard key={index} item={item} />
-            ) : (
-              <DesktopCard key={index} item={item} index={index} sectionProgress={scrollYProgress} />
-            )
-          )}
+        <div 
+          ref={cardsContainerRef}
+          className={`flex ${isMobile ? 'flex-col gap-6' : 'flex-row justify-center gap-8'} w-full max-w-7xl`}
+        >
+          {testimonials.map((item, index) => (
+            <div
+              key={index}
+              className={`w-full ${isMobile ? '' : 'max-w-[320px]'} p-6 rounded-[20px] ${item.color} shadow-soft flex-shrink-0`}
+            >
+              <CardContent item={item} />
+            </div>
+          ))}
         </div>
 
       </Container>

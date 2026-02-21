@@ -45,7 +45,7 @@ export const Footer: React.FC = () => {
         </ScrollReveal>
         
         <ScrollReveal className="mt-16 pt-8 border-t border-bakery-cream/10 text-center text-bakery-cream/50 text-sm">
-          <p>&copy; {new Date().getFullYear()} Cake studio. Recreated as UI Demo.</p>
+          <p>&copy; {new Date().getFullYear()} Cake studio.</p>
         </ScrollReveal>
       </Container>
     </footer>

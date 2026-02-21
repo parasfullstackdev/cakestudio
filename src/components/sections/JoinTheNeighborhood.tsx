@@ -2,6 +2,7 @@ import React from 'react';
 import { Container } from '../ui/Container';
 import { SectionTitle } from '../ui/SectionTitle';
 import { ScrollReveal } from '../ui/ScrollReveal';
+import { Button } from '../ui/Button';
 
 export const JoinTheNeighborhood: React.FC = () => {
   return (
@@ -27,8 +28,11 @@ export const JoinTheNeighborhood: React.FC = () => {
                type="email" 
                id="email" 
                required
-               className="w-full h-[52px] px-4 bg-transparent border border-bakery-brown rounded-xl focus:outline-none focus:ring-2 focus:ring-bakery-brown/20 transition-shadow"
+               className="w-full h-[52px] px-4 bg-transparent border border-bakery-brown rounded-xl focus:outline-none focus:ring-2 focus:ring-bakery-brown/20 transition-shadow mb-6"
              />
+             <Button variant="dark" type="submit" className="w-full h-[52px] rounded-xl text-lg">
+               Submit
+             </Button>
           </form>
         </ScrollReveal>
       </Container>

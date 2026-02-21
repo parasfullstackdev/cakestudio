@@ -30,11 +30,18 @@ export const Navbar: React.FC = () => {
           </Link>
           
           <div className="flex items-center gap-8">
+            {/* Desktop Navigation */}
             <nav className="hidden md:flex items-center gap-8 text-bakery-brown font-serif text-lg">
               <Link to="/#story" className="hover:opacity-70 transition-opacity">Our Story</Link>
               <Link to="/menu" className="hover:opacity-70 transition-opacity">Our Menu</Link>
             </nav>
-            <Link to="/#visit" className="bg-bakery-brown text-bakery-cream h-[44px] px-6 rounded-full flex items-center justify-center font-sans font-medium transition-all duration-[250ms] hover:brightness-90">
+            {/* Mobile Menu Link (Only visible on small screens) */}
+            <Link to="/menu" className="md:hidden text-bakery-brown font-serif text-lg hover:opacity-70 transition-opacity">
+              Menu
+            </Link>
+
+            {/* Visit Us CTA (Hidden on mobile) */}
+            <Link to="/#visit" className="hidden md:flex bg-bakery-brown text-bakery-cream h-[44px] px-6 rounded-full items-center justify-center font-sans font-medium transition-all duration-[250ms] hover:brightness-90">
               Visit Us
             </Link>
           </div>

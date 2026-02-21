@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Float, Environment, ContactShadows, PresentationControls } from '@react-three/drei';
+import { Float, Environment, ContactShadows, PresentationControls, Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
 
 // A single tier of the cake
@@ -49,7 +49,6 @@ const IcingDrips = ({ radius, height, y, color, dripsCount = 12 }: { radius: num
   );
 };
 
-// Top decoration (cherry or small sphere)
 const Cherry = ({ position }: { position: [number, number, number] }) => {
   return (
     <mesh position={position} castShadow receiveShadow>
@@ -130,6 +129,9 @@ export const CakeScene: React.FC = () => {
           azimuth={[-1, 0.75]} 
         >
           <RotatingCake />
+          {/* Magical floating bakery dust */}
+          <Sparkles count={100} scale={10} size={4} speed={0.4} opacity={0.5} color="#FFD700" />
+          <Sparkles count={50} scale={8} size={6} speed={0.2} opacity={0.3} color="#FFAFF0" />
         </PresentationControls>
 
         <ContactShadows position={[0, -2.5, 0]} opacity={0.5} scale={20} blur={1.5} far={4} frames={1} resolution={128} />
